@@ -1,0 +1,5 @@
+- 경로: [templates/event-rewards.html](../../../templates/event-rewards.html)
+- 시그니처: Django template; accountDialog/distributionDialog/nameForm
+- 파라미터: api_read_only, operator, game_origin, CSRF
+- 호출: account-management.js; distribution.js; event-rewards.js
+- 기능: API 모드에서 생성·배포·로컬 이름 UI 활성화. 게임 닉네임·수령 쓰기 및 기존 암호 가져오기 숨김.

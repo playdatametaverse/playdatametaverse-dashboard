@@ -1,0 +1,5 @@
+- 경로: [dashboard/api_auth.py](../../../dashboard/api_auth.py)
+- 시그니처: ApiLoginForm; ApiSessionMiddleware
+- 파라미터: 로컬 session.manager_api_token; API user/cohorts
+- 호출: api_client auth/me → request.user/context
+- 기능: 로컬 세션으로 로그인 유지. 매 요청 서버 권한 확인, 만료 시 세션 폐기. 게임 ORM 사용 없음.

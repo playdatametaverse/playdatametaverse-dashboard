@@ -1,0 +1,5 @@
+- 경로: [dashboard/urls.py](../../../dashboard/urls.py)
+- 시그니처: urlpatterns
+- 파라미터: api/accounts/, api/account-jobs/·pending/·<request_id>/, 참가자·배포 경로
+- 호출: views 대응 함수
+- 기능: 생성·중단 작업 찾기·진행 조회와 기존 대시보드 경로 연결.

@@ -1,0 +1,5 @@
+- 경로: [dashboard/accounts.py](../../../dashboard/accounts.py)
+- 시그니처: validate; provision; rename; change_nickname
+- 파라미터: 관리자, 생성 입력, 참가자 UUID·이름·revision
+- 호출: API 모드 provision → api_accounts; rename → 로컬 DB; 기존 DB 모드 ORM
+- 기능: API 계정 생성 분기와 허용 기수의 로컬 이름 수정. 기존 DB 모드 구현 유지.

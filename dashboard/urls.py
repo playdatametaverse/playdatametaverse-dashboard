@@ -9,3 +9,4 @@ urlpatterns += [path("api/participants/<uuid:user_uuid>/nickname/",views.partici
 urlpatterns += [path("api/distribution/",views.distribution_status),path("api/distribution/export/",views.distribution_export),path("api/distribution/import/",views.distribution_import)]
 
 urlpatterns += [path('api/account-jobs/',views.create_account_job),path('api/account-jobs/<uuid:request_id>/',views.account_job)]
+urlpatterns += [path('api/account-jobs/pending/',views.pending_account_job)]

@@ -1,0 +1,5 @@
+- 경로: [static/event-rewards.js](../../../static/event-rewards.js)
+- 시그니처: inlineName; receiptControl; load; openDetail
+- 파라미터: 참가자 JSON, 이름·revision, 필터
+- 호출: 로컬 참가자 조회·name/ 요청
+- 기능: 조회 재사용 유지. API 모드에서도 로컬 이름 수정 가능, 수령은 읽기 전용.

@@ -1,0 +1,5 @@
+- 경로: [dashboard/services.py](../../../dashboard/services.py)
+- 시그니처: load_game_facts; snapshots; query; detail; change
+- 파라미터: UUID·기수·검색·상태·로컬 참가자
+- 호출: api_facts 또는 기존 game ORM; BatchReadCache
+- 기능: API 모드에서 허용 기수만 로컬 명단과 결합. 토큰·권한별 5초 캐시 분리.

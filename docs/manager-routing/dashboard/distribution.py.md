@@ -1,0 +1,5 @@
+- 경로: [dashboard/distribution.py](../../../dashboard/distribution.py)
+- 시그니처: scope; status; summary; export; cipher; import_csv
+- 파라미터: 관리자, course/cohort, 로컬 암호화 키·암호문
+- 호출: API 모드 api_accounts.attach_credentials; SQLite; CSV/ZIP
+- 기능: 허용 기수의 로컬 명단과 현재 암호 지문 확인 후 배포. 이름·평문 비밀번호 미전송. 기존 DB 모드 import 유지.

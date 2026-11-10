@@ -25,6 +25,10 @@ def scope(params):
     if cohort:
         if course and not cohort.startswith(course+'-'):raise DashboardError('과정과 기수를 확인하세요.')
         qs=qs.filter(cohort_code=cohort)
+    if settings.MANAGER_API_ENABLED:
+        from . import api_client
+        from .api_accounts import attach_credentials
+        return attach_credentials(list(qs.filter(cohort_code__in=api_client.context()['cohorts'])))
     from .services import attach_game_users
     return attach_game_users(qs)
 
@@ -32,7 +36,9 @@ def status(part):
     if part.user is None:return 'missing'
     try:credential=part.distribution_credential
     except DistributionCredential.DoesNotExist:return 'missing'
-    if credential.password_fingerprint!=fingerprint(part.user):return 'changed'
+    if settings.MANAGER_API_ENABLED:
+        if not getattr(part,'_credential_ready',False):return 'changed'
+    elif credential.password_fingerprint!=fingerprint(part.user):return 'changed'
     try:cipher().decrypt(credential.ciphertext.encode())
     except InvalidToken:raise DashboardError('배포 정보 암호화 키가 일치하지 않습니다. 배포 서버의 키를 확인하세요.','key_invalid',503)
     return 'ready'

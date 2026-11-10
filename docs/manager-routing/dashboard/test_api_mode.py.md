@@ -1,0 +1,5 @@
+- 경로: [dashboard/test_api_mode.py](../../../dashboard/test_api_mode.py)
+- 시그니처: ApiModeTests; ClientBoundaryTests
+- 파라미터: 가짜 HTTPS API·메모리 SQLite
+- 호출: views; api_client
+- 기능: 로그인·조회·실명 미전송·세션 회수, 수령·닉네임·암호 가져오기 차단 검사.

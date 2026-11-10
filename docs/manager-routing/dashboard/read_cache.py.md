@@ -1,0 +1,5 @@
+- 경로: `dashboard/read_cache.py`
+- 시그니처: `BatchReadCache(clock=monotonic)`, `read(keys, loader, ttl=5, force=False)`, `clear()`, `ReadUnavailable`.
+- 파라미터: 캐시 키 목록, 누락 키를 받아 값 사전을 반환하는 loader, 유효 초, 강제 갱신 여부, 테스트 시계.
+- 호출: `loader(missing)`, `RLock`, `monotonic`.
+- 기능: 단일 프로세스의 동시 조회 병합, 키별 5초 재사용, 실패 시 5초 재시도 억제. `force=True`는 해당 키를 다시 읽고 교체함. `ttl<=0`은 캐시 우회.

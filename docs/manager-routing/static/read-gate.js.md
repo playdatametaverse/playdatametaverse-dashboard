@@ -1,0 +1,5 @@
+- 경로: `static/read-gate.js`
+- 시그니처: `createReadGate(send, {ttl=5000, now}={}) → {read, invalidate}`, `read(key)`, `invalidate()`.
+- 파라미터: HTTP 호출 함수, 유효 밀리초, 테스트 시계, 전체 조회 URL.
+- 호출: `send(key)`, `performance.now`, Promise.
+- 기능: 같은 URL의 진행 중 요청과 5초 내 결과·오류 공유. 저장 후 무효화된 요청은 끝나기를 기다린 뒤 다시 조회함.

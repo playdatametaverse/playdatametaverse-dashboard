@@ -1,0 +1,5 @@
+- 경로: [dashboard/api_client.py](../../../dashboard/api_client.py)
+- 시그니처: call(path,token,data,params); context; cache_partition
+- 파라미터: HTTPS 주소, API 토큰, 조회·생성·지문 확인 입력
+- 호출: urllib TLS → EC2 API
+- 기능: TLS 검증·리다이렉트 거부·본문/시간 제한. accounts/·accounts/credentials/ 추가, 400/409 요청 충돌 안내.

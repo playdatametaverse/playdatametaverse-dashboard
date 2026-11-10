@@ -1,0 +1,5 @@
+- 경로: [dashboard/api_accounts.py](../../../dashboard/api_accounts.py)
+- 시그니처: prepare; payload; resume_data; provision; attach_credentials
+- 파라미터: actor, cohort/count/names/request_id; 로컬 암호화 키; API 세션
+- 호출: ApiProvisionRequest → api_client.accounts/ → 로컬 참가자·배포 암호문·감사 기록
+- 기능: 계정별 uuid4()와 비밀번호를 API 호출 전에 암호화 보관하고 동일 v4로 재시도. 실명은 PC에만 저장. 응답 유실 복구·배포 지문 확인. 이전 v5 작업은 거부.

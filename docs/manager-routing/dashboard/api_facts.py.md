@@ -1,0 +1,5 @@
+- 경로: [dashboard/api_facts.py](../../../dashboard/api_facts.py)
+- 시그니처: load(user_ids)
+- 파라미터: 로컬 참가자 UUID·기수, 현재 API 권한
+- 호출: 로컬 EventRewardParticipant → API progress
+- 기능: 100명씩 UUID만 조회, 기존 표시 계약으로 변환. 이름은 전송하지 않음.

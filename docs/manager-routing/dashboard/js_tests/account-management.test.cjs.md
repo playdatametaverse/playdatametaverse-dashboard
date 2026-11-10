@@ -1,0 +1,5 @@
+- 경로: [dashboard/js_tests/account-management.test.cjs](../../../../dashboard/js_tests/account-management.test.cjs)
+- 시그니처: node:test 생성·재시도 UI 검사
+- 파라미터: 가짜 DOM·fetch·localStorage·작업 진행 응답
+- 호출: vm → static/account-management.js
+- 기능: API 모드 새 기수 등록 숨김, 실패 요청 UUID 유지, 저장된 작업 이어하기, 완료 뒤 작업 ID 제거를 검증.

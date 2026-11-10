@@ -1,0 +1,5 @@
+- 경로: [static/account-management.js](../../../static/account-management.js)
+- 시그니처: api; pollJob; finishResult; showProgress; accountForm.onsubmit
+- 파라미터: 생성 기수·인원·실명, request_id, CSRF
+- 호출: 로컬 /api/account-jobs/·pending/·<UUID>/; /api/cohorts/; name/
+- 기능: 허용 기수의 생성·진행·재시도·CSV 다운로드. localStorage에는 작업 UUID만 저장, 새 기수 자동 등록은 API 모드에서 숨김.

@@ -1,0 +1,5 @@
+- 경로: [manager_store/migrations/0002_api_provision_request.py](../../../../manager_store/migrations/0002_api_provision_request.py)
+- 시그니처: Migration.operations: CreateModel(ApiProvisionRequest)
+- 파라미터: 0001_initial 의존성
+- 호출: migrate --database default → ops_api_provision_request
+- 기능: PC SQLite에 생성 복구용 테이블 추가. 게임 DB 마이그레이션 없음.

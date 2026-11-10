@@ -31,6 +31,10 @@ def validate(actor,data):
 
 
 def provision(actor,data,progress=None):
+    from django.conf import settings
+    if settings.MANAGER_API_ENABLED:
+        from .api_accounts import provision as remote_provision
+        return remote_provision(actor,data,progress)
     code,course,number,prefix,count,names,batch_id=validate(actor,data)
     created=False
     try:
@@ -82,6 +86,10 @@ def provision(actor,data,progress=None):
 def rename(actor,user_uuid,data):
     staff(actor);row=EventRewardParticipant.objects.filter(campaign_id=CAMPAIGN_ID,user_id=user_uuid).first()
     if row is None:raise DashboardError('등록된 참가자가 없습니다.','not_found',404)
+    from django.conf import settings
+    if settings.MANAGER_API_ENABLED:
+        from .api_client import context
+        if row.cohort_code not in context()['cohorts']:raise DashboardError('허용되지 않은 기수입니다.','forbidden',403)
     name=clean_name(data.get('name'))
     if not name:raise DashboardError('참가자 이름을 입력하세요.')
     if data.get('revision')!=row.revision:raise DashboardError('다른 관리자가 변경했습니다. 상세 보기를 다시 열어 주세요.','conflict',409)
@@ -105,4 +113,5 @@ def change_nickname(actor,user_uuid,data):
             previous=profile.nickname;profile.nickname=nickname;profile.save(update_fields=['nickname'])
             row.revision+=1;row.save(update_fields=['revision'])
             EventRewardAudit.objects.create(participant=row,actor_id=actor.pk,actor_username=actor.username,action='NICKNAME',evidence={'previous_nickname':previous,'nickname':nickname})
+    services.game_reads.clear()
     return services.detail(user_uuid)

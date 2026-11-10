@@ -1,0 +1,5 @@
+- 경로: [manager_store/models.py](../../../manager_store/models.py)
+- 시그니처: AccountBatch; EventRewardParticipant; EventRewardAudit; DistributionCredential; ApiProvisionRequest
+- 파라미터: UUID, 로컬 실명·배포 암호문, 생성 요청 digest/ciphertext/completed
+- 호출: 로컬 SQLite ORM
+- 기능: 서버에 실명 DB를 복제하지 않으며 생성 요청을 원격 호출 전에 암호화 저장.

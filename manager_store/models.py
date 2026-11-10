@@ -71,3 +71,12 @@ class DistributionCredential(models.Model):
     password_fingerprint=models.CharField(max_length=64)
     updated_at=models.DateTimeField(auto_now=True)
     class Meta:db_table='ops_distribution_credential'
+
+
+class ApiProvisionRequest(models.Model):
+    request_id=models.UUIDField(primary_key=True)
+    actor_id=models.UUIDField()
+    digest=models.CharField(max_length=64)
+    ciphertext=models.TextField()
+    completed=models.BooleanField(default=False)
+    class Meta:db_table='ops_api_provision_request'

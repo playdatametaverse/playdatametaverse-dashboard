@@ -1,0 +1,5 @@
+- 경로: [dashboard/test_settings.py](../../../dashboard/test_settings.py)
+- 시그니처: Django test settings
+- 파라미터: MANAGER_API_ENABLED=False, 메모리 default/game DB
+- 호출: SharedContractRunner
+- 기능: 기존 동작 테스트는 가짜 DB. API 전용 테스트는 override_settings로 활성화.

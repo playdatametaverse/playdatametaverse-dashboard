@@ -19,6 +19,8 @@ def staff_api(method):
         @never_cache
         def view(request,*args,**kwargs):
             if request.method!=method:return JsonResponse({'message':'지원하지 않는 요청입니다.'},status=405)
+            if settings.MANAGER_API_ENABLED and method!='GET' and fn.__name__ not in ('create_accounts','create_account_job','participant_name','distribution_export'):
+                return JsonResponse({'message':'현재 조회 전용 모드입니다.','error':'read_only'},status=403)
             if not request.user.is_authenticated:return JsonResponse({'message':'관리자 로그인이 필요합니다.'},status=401)
             if not request.user.is_active or not request.user.is_staff:return JsonResponse({'message':'관리자만 이용할 수 있습니다.'},status=403)
             try:return fn(request,*args,**kwargs)
@@ -30,6 +32,20 @@ def staff_api(method):
 @ensure_csrf_cookie
 @require_http_methods(['GET','POST'])
 def sign_in(request):
+    if settings.MANAGER_API_ENABLED:
+        from .api_auth import ApiLoginForm
+        from . import api_client
+        form=ApiLoginForm(request.POST if request.method=='POST' else None)
+        if request.method=='POST' and form.is_valid():
+            try:
+                result=api_client.call('auth/login/',data=form.cleaned_data)
+                request.session.flush()
+                request.session['manager_api_token']=result['access_token']
+                request.session.set_expiry(result['expires_in'])
+                return redirect('/')
+            except DashboardError as exc:
+                form.add_error(None,str(exc))
+        return render(request,'login.html',{'form':form})
     if request.user.is_authenticated and request.user.is_active and request.user.is_staff:return redirect('/')
     form=AuthenticationForm(request,data=request.POST if request.method=='POST' else None)
     if request.method=='POST' and form.is_valid():
@@ -40,7 +56,10 @@ def sign_in(request):
     return render(request,'login.html',{'form':form})
 
 @require_http_methods(['POST'])
-def sign_out(request):logout(request);return redirect('/login/')
+def sign_out(request):
+    if settings.MANAGER_API_ENABLED:request.session.flush()
+    else:logout(request)
+    return redirect('/login/')
 
 @never_cache
 @ensure_csrf_cookie
@@ -48,7 +67,7 @@ def sign_out(request):logout(request);return redirect('/login/')
 def index(request):
     if not request.user.is_authenticated:return redirect('/login/')
     if not request.user.is_staff or not request.user.is_active:return HttpResponse('관리자만 이용할 수 있습니다.',status=403)
-    return render(request,'event-rewards.html',{'operator':request.user.username,'game_origin':settings.GAME_ORIGIN})
+    return render(request,'event-rewards.html',{'operator':request.user.username,'game_origin':settings.GAME_ORIGIN,'api_read_only':settings.MANAGER_API_ENABLED})
 
 @staff_api('GET')
 def participants(request):
@@ -57,6 +76,9 @@ def participants(request):
     except (ValueError,TypeError):raise DashboardError('페이지를 확인해 주세요.')
     count=len(qs);page=min(page,max(1,(count+49)//50))
     cohorts=EventRewardParticipant.objects.filter(campaign_id=CAMPAIGN_ID).values('cohort_code','cohort_label').distinct().order_by('cohort_code')
+    if settings.MANAGER_API_ENABLED:
+        from .api_client import context
+        cohorts=cohorts.filter(cohort_code__in=context()['cohorts'])
     return JsonResponse({'participants':[services.serialize(r) for r in services.with_progress(qs[(page-1)*50:page*50])],
       'stats':stats,'page':page,'pages':max(1,(count+49)//50),'count':count,'cohorts':[{'code':r['cohort_code'],'name':r['cohort_label']} for r in cohorts]})
 
@@ -94,6 +116,9 @@ def account_json(request):
 
 @staff_api('GET')
 def cohorts(request):
+    if settings.MANAGER_API_ENABLED:
+        from .api_client import call
+        return JsonResponse(call('cohorts/'))
     from .models import ClassGroup
     return JsonResponse({'cohorts':list(ClassGroup.objects.filter(status='ACTIVE').order_by('code').values('code','name'))})
 
@@ -144,3 +169,14 @@ def create_account_job(request):
 def account_job(request,request_id):
     from .account_jobs import status
     return JsonResponse(status(request.user,request_id))
+
+
+@staff_api('GET')
+def pending_account_job(request):
+    if not settings.MANAGER_API_ENABLED:return JsonResponse({'request_id':None})
+    from manager_store.models import ApiProvisionRequest
+    from . import api_accounts,api_client
+    for row in ApiProvisionRequest.objects.filter(actor_id=request.user.pk,completed=False):
+        if api_accounts.payload(row)['data']['cohort'] in api_client.context()['cohorts']:
+            return JsonResponse({'request_id':str(row.pk)})
+    return JsonResponse({'request_id':None})

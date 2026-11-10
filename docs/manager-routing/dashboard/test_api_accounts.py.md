@@ -1,0 +1,5 @@
+- 경로: [dashboard/test_api_accounts.py](../../../dashboard/test_api_accounts.py)
+- 시그니처: ApiAccountTests; remote fixture
+- 파라미터: 가짜 HTTPS 응답, 메모리 SQLite, 암호화 키
+- 호출: api_accounts; account_jobs; distribution
+- 기능: 무작위 UUID v4 발급·재시도 ID 보존·CSV·실명 미전송·게임 DB 쿼리 0회·응답 유실·권한·키·스레드 인증 검사.

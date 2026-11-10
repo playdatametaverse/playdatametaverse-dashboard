@@ -1,0 +1,5 @@
+- 경로: [dashboard/settings.py](../../../dashboard/settings.py)
+- 시그니처: Django settings
+- 파라미터: DASHBOARD_CONNECTION_MODE=api, MANAGER_API_URL, DASHBOARD_SECRET_KEY, SQLITE_PATH
+- 호출: ApiSessionMiddleware; GameRouter
+- 기능: 기본 HTTPS API 모드. game DB dummy로 직접 접속 차단, 실명·세션은 로컬 SQLite.

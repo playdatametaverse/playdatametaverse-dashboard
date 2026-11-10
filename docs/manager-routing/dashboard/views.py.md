@@ -1,0 +1,5 @@
+- 경로: [dashboard/views.py](../../../dashboard/views.py)
+- 시그니처: staff_api; sign_in/out; participants/participant/cohorts; create_accounts/create_account_job/account_job/pending_account_job; participant_name; distribution_status/export
+- 파라미터: 로그인 폼, 생성 JSON, 로컬 세션, UUID, 조회 파라미터
+- 호출: api_client; accounts; account_jobs; services; distribution
+- 기능: API 모드 계정 생성·진행·재개·로컬 이름·CSV 배포 허용. 수령·게임 닉네임·기존 암호 CSV 가져오기는 차단.

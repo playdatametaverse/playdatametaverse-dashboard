@@ -1,0 +1,5 @@
+- 경로: [start.ps1](../../start.ps1)
+- 시그니처: param(PythonPath,Port,BindAddress); Test-DashboardProcessFamily(CandidateId,RootProcessId)
+- 파라미터: PythonPath, Port=14045, BindAddress=127.0.0.1
+- 호출: .venv Python manage.py check → serve.py
+- 기능: 설정 검사 후 실행하고 실행 프로세스 또는 그 자식의 포트 수신을 확인한 뒤 실제 수신 PID 저장·성공 출력. Python 출력 버퍼링 해제. ASCII 오류로 Windows 한글 깨짐 방지.

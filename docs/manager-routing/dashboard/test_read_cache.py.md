@@ -1,0 +1,5 @@
+- 경로: `dashboard/test_read_cache.py`
+- 시그니처: `BatchReadCacheTests`, `CachedProgressTests`의 `test_*` 메서드.
+- 파라미터: 가짜 시계·loader·참가자 fixture, `GAME_READ_CACHE_SECONDS=5`.
+- 호출: `BatchReadCache.read`, `services.query/detail/change`, `CaptureQueriesContext`.
+- 기능: 중복·동시 조회, 5초 만료, 실패 재시도 제한, 목록·상세 결과 공유, 로컬 이름 즉시 반영, 수령 자격 최신 검사 검증.

@@ -1,0 +1,5 @@
+- 경로: [dashboard/js_tests/event-rewards.test.cjs](../../../../dashboard/js_tests/event-rewards.test.cjs)
+- 시그니처: screen; node:test
+- 파라미터: 가짜 DOM body/dataset, 지연 응답
+- 호출: event-rewards.js
+- 기능: 중복·늦은 응답·자동 갱신 회귀 검증.

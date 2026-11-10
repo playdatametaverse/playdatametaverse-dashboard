@@ -1,0 +1,5 @@
+- 경로: [dashboard/account_jobs.py](../../../dashboard/account_jobs.py)
+- 시그니처: start(actor,data); run(actor_id,data,state,api_actor=None); status; owned; write
+- 파라미터: 생성 입력 또는 이어하기 request_id; API actor·ContextVar
+- 호출: ThreadPoolExecutor → accounts.provision; 로컬 진행 파일·ApiProvisionRequest
+- 기능: API 인증 문맥을 작업 스레드로 전달. 부분 실패·재시작을 동일 요청으로 재개, 소유자·기수 검사. 진행 파일에는 이름·비밀번호 미포함.

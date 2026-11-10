@@ -1,0 +1,5 @@
+- 경로: `dashboard/js_tests/read-gate.test.cjs`
+- 시그니처: `test(name, async callback)`.
+- 파라미터: 가짜 시계·지연 Promise·조회 URL.
+- 호출: `createReadGate`, `read`, `invalidate`, `node:test`.
+- 기능: 연속 클릭, 느린 요청, 5초 재사용, 오류 제한, 저장 중 캐시 무효화 검증.

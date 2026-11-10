@@ -1,0 +1,42 @@
+(()=>{'use strict';
+const $=id=>document.getElementById(id);let busy=false,credentials=[],cohorts=[];let requestId=null;
+function newRequestId(){if(typeof crypto.randomUUID==='function')return crypto.randomUUID();const bytes=crypto.getRandomValues(new Uint8Array(16));bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;const hex=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');return hex.slice(0,8)+'-'+hex.slice(8,12)+'-'+hex.slice(12,16)+'-'+hex.slice(16,20)+'-'+hex.slice(20);}
+const node=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n};
+async function api(url,data){const r=await fetch(url,{credentials:'same-origin',cache:'no-store',...(data?{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':$('rewardCsrf').value},body:JSON.stringify(data)}:{})});if(r.status===401){location.assign('/login/');throw Error('로그인이 필요합니다.')}const j=await r.json();if(!r.ok){const error=Error(j.message||'저장하지 못했습니다.');error.status=r.status;throw error;}return j}
+function names(){const value=$('accountNames').value.replace(/\r/g,'');return value.trim()?value.trim().split(/[,，\n]+/).map(n=>n.trim()).filter(Boolean):[]}
+function update(){const count=Number($('accountCount').value),n=names().filter(Boolean).length;$('rosterSummary').textContent=busy?'요청한 계정을 준비하고 있습니다.':'이름 입력 '+n+'명 · 나중에 입력 '+Math.max(0,count-n)+'명';$('createAccounts').textContent=busy?'계정 생성 중…':count+'명 계정 생성';const isNew=$('accountCohort').value==='new';$('newCohortFields').hidden=!isNew;$('accountNumber').required=isNew}
+$('openAccounts').onclick=async()=>{if(!$('accountDialog').open)$('accountDialog').showModal();$('accountMessage').textContent='';try{const r=await api('/api/cohorts/');cohorts=r.cohorts;const chosen=$('cohort').value;$('accountCohort').replaceChildren(...cohorts.map(c=>new Option(c.name,c.code)),new Option('＋ 새 기수 등록','new'));if(cohorts.some(c=>c.code===chosen))$('accountCohort').value=chosen;update();if(busy)lockForm(true)}catch(e){$('accountMessage').textContent=e.message}};
+$('closeAccounts').onclick=()=>$('accountDialog').close();
+for(const id of ['accountCount','accountNames','accountCohort','accountCourse','accountNumber'])$(id).addEventListener('input',()=>{requestId=null;update()});
+function finishResult(result){credentials=result.accounts;const rows=$('accountRows');rows.replaceChildren();for(const a of credentials){const tr=document.createElement('tr');tr.dataset.uuid=a.user_uuid;tr.append(node('td',a.username),node('td',a.password));const nameCell=node('td',''),name=node('span',a.name||'이름 미등록'),edit=node('button','이름 수정');name.className='created-name';edit.type='button';edit.className='name-edit-button';edit.onclick=()=>{$('accountDialog').close();window.dispatchEvent(new CustomEvent('dashboard:edit-name',{detail:{user_uuid:a.user_uuid}}))};nameCell.append(name,edit);tr.append(nameCell,node('td',a.initial_nickname));rows.append(tr)}$('accountResultTitle').textContent=result.cohort_label+' · '+result.count+'명 생성 완료';$('accountResult').hidden=false;$('accountMessage').textContent='생성 완료. 계정 목록을 내려받아 주세요.';window.dispatchEvent(new CustomEvent('dashboard:accounts-changed',{detail:{cohort:result.cohort}}));requestId=null;}
+const jobKey='dashboard-account-job-v1';let jobTimer=null,activeJob=null;
+function lockForm(value){busy=value;$('accountForm').querySelectorAll('input,select,textarea,button').forEach(el=>el.disabled=value);update()}
+function showProgress(job){
+$('accountCount').value=job.total;if(!Array.from($('accountCohort').options).some(o=>o.value===job.cohort))$('accountCohort').append(new Option(job.cohort.toUpperCase()+' · 생성 작업',job.cohort));$('accountCohort').value=job.cohort;$('newCohortFields').hidden=true;
+$('accountProgress').hidden=false;$('accountProgressBar').max=job.total;$('accountProgressBar').value=job.phase==='completed'?job.total:job.prepared;
+$('accountProgressTitle').textContent=job.phase==='saving'?'계정 저장 중…':job.phase==='queued'?'생성 준비 중…':job.phase==='completed'?'계정 생성 완료':job.phase==='failed'?'계정 생성 중단':'계정 준비 중 · '+job.prepared+' / '+job.total+'명';
+$('accountProgressDetail').textContent=job.phase==='completed'?'저장이 완료되었습니다. 아래에서 계정 목록을 확인하고 CSV를 내려받으세요.':job.phase==='saving'?'DB 저장이 끝나면 로그인과 배포가 가능합니다.':job.phase==='preparing'?(job.current+' 비밀번호 설정 중 · 준비한 계정은 저장 완료 후 사용할 수 있습니다.'):(job.message||'창을 닫아도 생성은 계속됩니다.');
+$('accountPrepared').replaceChildren(...(job.recent||[]).map(name=>node('li','✓ '+name+' 준비 완료')));
+$('openAccounts').textContent=busy?'계정 생성 중 · '+job.prepared+'/'+job.total:'기수별 계정 생성';
+}
+async function pollJob(){
+ if(!activeJob)return;const key=activeJob;
+ try{const job=await api('/api/account-jobs/'+key+'/');if(key!==activeJob)return;showProgress(job);
+ if(job.phase==='completed'){lockForm(false);finishResult(job.result);activeJob=null;sessionStorage.removeItem(jobKey);$('openAccounts').textContent='기수별 계정 생성';return}
+ if(job.phase==='failed'){lockForm(false);$('accountMessage').textContent=job.message;activeJob=null;requestId=null;sessionStorage.removeItem(jobKey);$('openAccounts').textContent='기수별 계정 생성';return}
+ }catch(e){$('accountMessage').textContent=e.message;if([403,404].includes(e.status)){activeJob=null;requestId=null;sessionStorage.removeItem(jobKey);lockForm(false);return}$('accountMessage').textContent+=' 진행 상태 조회를 다시 시도합니다.';}
+ jobTimer=setTimeout(pollJob,1000);
+}
+$('accountForm').onsubmit=async e=>{e.preventDefault();if(busy)return;const count=Number($('accountCount').value),roster=names(),code=$('accountCohort').value==='new'?$('accountCourse').value+'_'+$('accountNumber').value:$('accountCohort').value;const cohort=code.replace('_','-');if(roster.length>count){$('accountMessage').textContent='입력한 이름 수가 생성 인원수보다 많습니다.';return}
+lockForm(true);requestId=requestId||newRequestId();$('accountResult').hidden=true;$('accountMessage').textContent='생성 요청 중…';
+try{const result=await api('/api/account-jobs/',{cohort,count,names:roster,request_id:requestId});activeJob=result.request_id;sessionStorage.setItem(jobKey,activeJob);clearTimeout(jobTimer);pollJob()}
+catch(e){$('accountMessage').textContent=e.message;lockForm(false)}};
+const resume=sessionStorage.getItem(jobKey);if(resume){activeJob=resume;requestId=resume;lockForm(true);pollJob()}
+function cell(v){v=String(v||'');if(/^[=+@-]/.test(v.trimStart())||/^[\t\r]/.test(v))v="'"+v;return '"'+v.replaceAll('"','""')+'"'}
+$('downloadAccounts').onclick=()=>{if(!credentials.length)return;const csv='\ufeff'+[['이름','아이디','비밀번호'],...credentials.map(a=>[a.name,a.username,a.password])].map(row=>row.map(cell).join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='metaverse-accounts-'+credentials[0].username.replace(/_\d+$/,'')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+$('nameForm').onsubmit=async e=>{e.preventDefault();const input=$('participantName'),button=$('nameForm').querySelector('button');button.disabled=true;try{const result=await api('/api/participants/'+encodeURIComponent(input.dataset.uuid)+'/name/',{name:input.value,revision:Number(input.dataset.revision)});window.dispatchEvent(new CustomEvent('dashboard:name-saved',{detail:result.participant}));$('nameMessage').textContent='이름을 저장했습니다. 게임 닉네임은 유지됩니다.'}catch(e){$('nameMessage').textContent=e.message}finally{button.disabled=false}};
+window.addEventListener('dashboard:name-saved',e=>{const row=e.detail;credentials=credentials.map(a=>a.user_uuid===row.user_uuid?{...a,name:row.name,required_nickname:row.required_nickname}:a);const target=$('accountRows').querySelector('tr[data-uuid="'+row.user_uuid+'"] .created-name');if(target)target.textContent=row.name});
+$('useRequiredNickname').onclick=()=>{$('participantNickname').value=$('participantNickname').dataset.required;$('participantNickname').focus()};
+$('nicknameForm').onsubmit=async e=>{e.preventDefault();const input=$('participantNickname'),button=$('nicknameForm').querySelector('button');button.disabled=true;try{const result=await api('/api/participants/'+encodeURIComponent(input.dataset.uuid)+'/nickname/',{nickname:input.value,previous_nickname:input.dataset.previous,revision:Number(input.dataset.revision)});window.dispatchEvent(new CustomEvent('dashboard:name-saved',{detail:result.participant}));$('nicknameMessage').textContent='게임 닉네임을 저장했습니다.'}catch(e){$('nicknameMessage').textContent=e.message}finally{button.disabled=false}};
+update();
+})();
